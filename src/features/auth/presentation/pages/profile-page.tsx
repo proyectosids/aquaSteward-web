@@ -14,16 +14,16 @@ import styles from './profile-page.module.css';
 // Página de perfil de usuario con configuración de cuenta, preferencias y acceso a soporte
 export function ProfilePage() {
   const navigate = useNavigate();
-  const { user, isLoading, error, success, updateUser, deleteUser, logout } = useAuth();
+  const { user, isLoading, error, success, updateUser, logout } = useAuth();
   const { error: notifError, toggleNotifications } = useNotifications();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ name: user?.name || '', lastName: user?.last_name || '' });
   const [prefs, setPrefs] = useState({
-    darkMode: document.documentElement.dataset.theme === 'dark',
+    theme: (localStorage.getItem('pref_theme') as 'system' | 'light' | 'dark') || 'system',
     notifications: localStorage.getItem('pref_notifications') !== 'false' && typeof Notification !== 'undefined' && Notification.permission === 'granted',
     location: localStorage.getItem('pref_location') !== 'false',
   });
-  const [confirmAction, setConfirmAction] = useState<'logout' | 'delete' | null>(null);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [feedback, setFeedback] = useState('');
 
   useEffect(() => { if (user) setForm({ name: user.name || '', lastName: user.last_name || '' }); }, [user]);
@@ -58,32 +58,47 @@ export function ProfilePage() {
     );
   };
 
-  const handleConfirmAction = async () => {
-    if (confirmAction === 'logout') {
-      await toggleNotifications(false);
-      logout();
-      navigate('/');
-    } else if (confirmAction === 'delete' && user?.email && await deleteUser(user.email)) {
-      navigate('/');
-    }
-    setConfirmAction(null);
+  const handleConfirmLogout = async () => {
+    await toggleNotifications(false);
+    logout();
+    navigate('/');
+    setConfirmLogout(false);
   };
 
   const accountItems = [
     { label: 'Cambiar contraseña', icon: <AppIcon.lockKey />, onClick: () => navigate('/forgot-password', { state: { email: user?.email } }) },
-    { label: 'Cerrar sesión', icon: <AppIcon.logout />, onClick: () => setConfirmAction('logout') },
-    { label: 'Eliminar cuenta', icon: <AppIcon.deleteAccount />, onClick: () => setConfirmAction('delete') },
+    { label: 'Cerrar sesión', icon: <AppIcon.logout />, onClick: () => setConfirmLogout(true) },
+    { label: 'Eliminar cuenta', icon: <AppIcon.deleteAccount />, onClick: () => navigate('/delete-account') },
   ];
 
-  const handleToggleDark = (checked: boolean) => {
-    const theme = checked ? 'dark' : 'light';
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('pref_theme', theme);
-    setPrefs((p) => ({ ...p, darkMode: checked }));
+  const handleSelectTheme = (mode: 'system' | 'light' | 'dark', e: React.MouseEvent<HTMLButtonElement>) => {
+    const resolved = mode === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
+    const apply = () => {
+      localStorage.setItem('pref_theme', mode);
+      document.documentElement.dataset.theme = resolved;
+      setPrefs((p) => ({ ...p, theme: mode }));
+    };
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
+    if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const maxR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    doc.startViewTransition(apply).ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
+        { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    });
   };
 
+  const themeOptions: { id: 'system' | 'light' | 'dark'; label: string }[] = [
+    { id: 'system', label: 'Sistema' },
+    { id: 'light', label: 'Claro' },
+    { id: 'dark', label: 'Oscuro' },
+  ];
+
   const preferenceItems = [
-    { label: 'Modo oscuro', icon: <AppIcon.visibility />, checked: prefs.darkMode, onChange: handleToggleDark },
     { label: 'Notificaciones', icon: <AppIcon.notification />, checked: prefs.notifications, onChange: handleToggleNotif },
     { label: 'Ubicación', icon: <AppIcon.location />, checked: prefs.location, onChange: handleToggleLocation },
   ];
@@ -127,6 +142,16 @@ export function ProfilePage() {
 
           <ContainerFormat variant="primary">
             <h3 className="mb-20">Preferencias</h3>
+            <div className={styles.menuItem}>
+              <span className={styles.menuLeft}><AppIcon.visibility /> Tema</span>
+              <div className={styles.themeSegment} role="group" aria-label="Seleccionar tema">
+                {themeOptions.map((opt) => (
+                  <button key={opt.id} type="button" onClick={(e) => handleSelectTheme(opt.id, e)} className={`${styles.themeBtn} ${prefs.theme === opt.id ? styles.themeBtnActive : ''}`}>
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             {preferenceItems.map((pref) => (
               <label key={pref.label} className={styles.menuItem}>
                 <span className={styles.menuLeft}>{pref.icon} {pref.label}</span>
@@ -151,15 +176,14 @@ export function ProfilePage() {
       </div>
 
       <DialogFormat
-        open={confirmAction !== null}
-        title={confirmAction === 'delete' ? 'Eliminar cuenta' : 'Cerrar sesión'}
-        message={confirmAction === 'delete' ? '¿Seguro que deseas eliminar tu cuenta permanentemente? Se borrarán tu perfil y acceso a los depósitos.' : '¿Deseas cerrar tu sesión actual en este dispositivo?'}
-        confirmLabel={confirmAction === 'delete' ? 'Eliminar cuenta' : 'Cerrar sesión'}
-        danger={confirmAction === 'delete'}
+        open={confirmLogout}
+        title="Cerrar sesión"
+        message="¿Deseas cerrar tu sesión actual en este dispositivo?"
+        confirmLabel="Cerrar sesión"
         isLoading={isLoading}
-        icon={confirmAction === 'delete' ? <AppIcon.deleteAccount /> : <AppIcon.logout />}
-        onConfirm={handleConfirmAction}
-        onCancel={() => setConfirmAction(null)}
+        icon={<AppIcon.logout />}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setConfirmLogout(false)}
       />
     </section>
   );
