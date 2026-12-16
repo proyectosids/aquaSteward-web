@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ButtonFormat } from '../../../../core/components/button-format';
 import { ContainerFormat } from '../../../../core/components/container-format';
 import { TankFormat } from '../../../../core/components/tank_format';
+import { WaterRippleBg } from '../../../../core/components/water-ripple-bg';
 import { AppIcon } from '../../../../core/theme/app_icon';
 import { useAuth } from '../hooks/useAuth';
 import styles from './landing-page.module.css';
@@ -46,6 +47,7 @@ export function LandingPage() {
 
   return (
     <div className={styles.landingContainer}>
+      <WaterRippleBg className={styles.rippleCanvas} />
       {/* Sección principal: texto a la izquierda y simulador interactivo a la derecha */}
       <section className={styles.heroSection}>
         <div className={styles.heroGrid}>
@@ -113,6 +115,7 @@ export function LandingPage() {
                   <div className={styles.kitImageWrapper}><img src={kit.image} alt={kit.title} className={styles.kitImage} /></div>
                   <h3>{kit.title}</h3>
                   <p className="font-semibold">{kit.price}</p>
+                  <p className={styles.kitCloudNote}>Membresía $50 MXN/mes · 1er mes gratis</p>
                 </ContainerFormat>
 
                 <div className={`${styles.cardFace} ${styles.cardBack}`}>
@@ -122,6 +125,7 @@ export function LandingPage() {
                     {kit.items.map((item) => (<li key={item} className={styles.kitFeatureItem}><AppIcon.done color="var(--color-accent)" /><span>{item}</span></li>))}
                   </ul>
                   <h3>{kit.price}</h3>
+                  <p className={styles.kitCloudBack}>Membresía $50 MXN/mes (1er mes gratis)</p>
                   <ButtonFormat fullWidth variant="secondary" onClick={() => window.open(user?.email ? `${kit.paymentUrl}?prefilled_email=${encodeURIComponent(user.email)}` : kit.paymentUrl, '_blank', 'noopener,noreferrer')}>Elegir kit</ButtonFormat>
                 </div>
               </div>

@@ -1,15 +1,35 @@
 /* Contenedor general de la landing page alineado al ancho de page-content */
 .landingContainer {
+  position: relative;
   width: 100%;
+}
+
+/* Fondo fijo de ondas en toda la vista detrás de las tarjetas glass */
+.rippleCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
 }
 
 /* Sección superior en dos columnas */
 .heroSection {
+  position: relative;
+  z-index: 1;
   padding: 16px 0 24px;
 }
 
 .landingSection {
+  position: relative;
+  z-index: 1;
   padding: 24px 0;
+}
+
+.landingContainer > :global(.footerNote) {
+  position: relative;
+  z-index: 1;
 }
 
 .heroGrid {
@@ -213,6 +233,17 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.kitCloudNote {
+  font-size: 13px;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.kitCloudBack {
+  font-size: 12px;
+  opacity: 0.9;
 }
 
 /* Elemento de característica plano y limpio sin tarjeta genérica */
