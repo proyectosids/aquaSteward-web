@@ -1,96 +1,179 @@
-/* Contenedor principal de la barra lateral para la aplicación */
+/* Barra lateral flotante glass colapsable (rail -> expandida) */
 .sidebar {
-  width: 90px;
-  background-color: var(--color-primary);
+  width: 76px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 16px 8px;
+  padding: 14px 10px;
   flex-shrink: 0;
-  border-radius: var(--radius-md);
+  border-radius: 24px;
   margin: 12px 0 12px 12px;
   height: calc(100vh - 24px);
   box-sizing: border-box;
   position: relative;
   z-index: 1050;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Marca o logo superior en el sidebar */
+.expanded {
+  width: 216px;
+  align-items: stretch;
+}
+
+.activeIndicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--nav-active-bg);
+  border: 1px solid var(--nav-active-border);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+  z-index: 0;
+}
+
+.topRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.expanded .topRow {
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
 .brand {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 10px;
   background: transparent;
   border: none;
   cursor: pointer;
   padding: 0;
-  margin-bottom: 20px;
+  min-width: 0;
 }
 
 .brandLogo {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
+  flex-shrink: 0;
 }
 
-/* Lista vertical de navegación */
+.brandText {
+  display: none;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.expanded .brandText {
+  display: inline;
+}
+
+.toggleBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--tonal-border);
+  background: var(--tonal-bg);
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.toggleBtn:hover {
+  color: var(--color-text-primary);
+  background: var(--nav-active-bg);
+}
+
+.toggleIcon {
+  display: inline-flex;
+  transform: scale(0.72);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expanded .toggleIcon {
+  transform: scale(0.72) rotate(180deg);
+}
+
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   flex: 1;
+  position: relative;
+  z-index: 1;
 }
 
-/* Título de sección dentro del sidebar */
-.sectionLabel {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #ffffff70;
-  text-align: center;
-  margin: 12px 0 4px;
-}
-
-/* Botón individual de pestaña en el sidebar */
 .navItem {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 4px;
-  border-radius: var(--radius-md);
+  gap: 12px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 999px;
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #ffffffa6;
+  color: var(--color-text-secondary);
   text-decoration: none;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: color 0.2s ease;
   width: 100%;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.expanded .navItem {
+  justify-content: flex-start;
+  padding: 0 14px;
 }
 
 .navItem:hover {
-  background-color: #ffffff1a;
-  color: var(--color-white);
+  color: var(--color-text-primary);
 }
 
-.active {
-  background-color: #ffffff26;
-  color: var(--color-white);
+.active,
+.active:hover {
+  color: var(--nav-active-text);
   font-weight: 600;
 }
 
-/* Etiqueta del botón */
 .label {
-  font-size: 11px;
-  text-align: center;
+  display: none;
+  font-size: 13px;
   white-space: nowrap;
+}
+
+.expanded .label {
+  display: inline;
 }
 
 .iconWrap {
   position: relative;
   display: inline-flex;
+  flex-shrink: 0;
 }
 
 .badge {
@@ -110,91 +193,99 @@
   justify-content: center;
 }
 
-/* Pie del sidebar con perfil y salir */
 .footer {
   width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 6px;
-  border-top: 1px solid #ffffff20;
-  padding-top: 12px;
+  position: relative;
+  z-index: 1;
 }
 
-/* Adaptación de sidebar a bottombar en móviles */
+/* Adaptación a barra inferior flotante glass en móviles */
 @media (max-width: 700px) {
-  .sidebar {
+  .sidebar,
+  .expanded {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
     height: 64px;
     margin: 0;
-    border-radius: 0;
+    border-radius: 24px;
     flex-direction: row;
     align-items: center;
     justify-content: space-around;
     padding: 4px 8px;
     z-index: 1050;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
   }
 
-  .brand {
+  .topRow {
     display: none;
   }
 
   .nav {
     flex-direction: row;
     justify-content: space-around;
-    width: 75%;
-    gap: 4px;
+    width: 80%;
+    gap: 2px;
     flex: initial;
   }
 
   .footer {
-    width: 25%;
-    border-top: none;
-    padding-top: 0;
+    width: 20%;
     flex-direction: row;
     justify-content: center;
   }
 
-  .navItem {
-    padding: 6px 4px;
-    gap: 4px;
+  .navItem,
+  .expanded .navItem {
+    flex-direction: column;
+    justify-content: center;
+    height: 52px;
+    padding: 4px;
+    gap: 3px;
   }
 
-  .label {
+  .label,
+  .expanded .label {
+    display: inline;
     font-size: 10px;
   }
 }
 
-/* Fondo y ventana flotante de notificaciones anclada al sidebar */
 .alertsBackdrop {
   position: fixed;
   inset: 0;
   z-index: 1090;
-  background-color: #0f172a26;
+  background-color: rgba(15, 23, 42, 0.16);
 }
 
 .alertsPopover {
   position: fixed;
   top: 12px;
-  left: 114px;
+  left: 100px;
   width: max-content;
-  max-width: calc(100vw - 134px);
+  max-width: calc(100vw - 120px);
   z-index: 1100;
-  box-shadow: 0 20px 44px #0f172a26;
-  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-lg);
+  transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.alertsPopoverExpanded {
+  left: 240px;
+  max-width: calc(100vw - 260px);
 }
 
 @media (max-width: 700px) {
-  .alertsPopover {
+  .alertsPopover,
+  .alertsPopoverExpanded {
     left: 12px;
     right: 12px;
     top: auto;
-    bottom: 76px;
+    bottom: 88px;
     width: auto;
     max-width: none;
   }

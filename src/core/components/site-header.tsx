@@ -24,9 +24,8 @@ export function SiteHeader() {
         </button>
 
         <nav className={styles.nav} aria-label="Navegación principal">
-          <a href="https://play.google.com/store/apps/details?id=com.aquasteward.app" target="_blank" rel="noreferrer">
-            <ButtonFormat variant="ghost"><AppIcon.phone /> App móvil</ButtonFormat>
-          </a>
+          <ButtonFormat variant={location.pathname === "/app" ? "primary" : "ghost"} onClick={() => navigate("/app")} className={styles.navButton}><AppIcon.phone /> App móvil</ButtonFormat>
+          <ButtonFormat variant={location.pathname === "/membership" ? "primary" : "ghost"} onClick={() => navigate("/membership")} className={styles.navButton}><AppIcon.membership /> Membresía</ButtonFormat>
           {!user && navOptions.map(({ path, etiqueta }) => {
             const isActive = location.pathname === path;
             return <ButtonFormat key={path} variant={isActive ? "primary" : "ghost"} onClick={() => navigate(path)} className={styles.navButton}>{etiqueta}</ButtonFormat>;

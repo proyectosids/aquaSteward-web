@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PolyTankIcon, DropletIcon, WavesIcon, FlaskConicalIcon, DashboardSquare02Icon, Notification01Icon, AccountSetting02Icon, UserGroup02Icon, Analytics01Icon, Pdf02Icon, Csv02Icon, ArrowRight01Icon, LockPasswordIcon, Mail01Icon, EyeIcon, EyeClosedIcon, Add01Icon, Tick01Icon, TickDouble01Icon, CancelCircleIcon, Logout01Icon, LanguagesIcon, Wifi01Icon, CpuIcon, RulerIcon, Calendar01Icon, Location03Icon, Settings01Icon, UserBlock01Icon, LockKeyIcon, Delete02Icon, TabletSmartphoneIcon } from '@hugeicons/core-free-icons';
+import { PolyTankIcon, DropletIcon, WavesIcon, FlaskConicalIcon, DashboardSquare02Icon, Notification01Icon, AccountSetting02Icon, UserGroup02Icon, Analytics01Icon, Pdf02Icon, Csv02Icon, ArrowRight01Icon, Menu01Icon, LockPasswordIcon, Mail01Icon, EyeIcon, EyeClosedIcon, Add01Icon, Tick01Icon, TickDouble01Icon, CancelCircleIcon, Logout01Icon, LanguagesIcon, Wifi01Icon, CpuIcon, RulerIcon, Calendar01Icon, Location03Icon, Settings01Icon, UserBlock01Icon, LockKeyIcon, Delete02Icon, TabletSmartphoneIcon, CreditCardIcon } from '@hugeicons/core-free-icons';
 
 export interface IconProps {
   color?: string;
@@ -21,6 +21,9 @@ export const AppIcon = {
 
   dashboard: ({ color, className }: IconProps = {}) => (
     <HugeiconsIcon icon={DashboardSquare02Icon} size={26} color={color} className={className} />
+  ),
+  membership: ({ color, className }: IconProps = {}) => (
+    <HugeiconsIcon icon={CreditCardIcon} size={26} color={color} className={className} />
   ),
 
   // Depósitos y hardware
@@ -77,6 +80,9 @@ export const AppIcon = {
   // Navegación y utilitarios
   arrowRight: ({ color, className }: IconProps = {}) => (
     <HugeiconsIcon icon={ArrowRight01Icon} size={26} color={color} className={className} />
+  ),
+  menu: ({ color, className }: IconProps = {}) => (
+    <HugeiconsIcon icon={Menu01Icon} size={24} color={color} className={className} />
   ),
   location: ({ color, className }: IconProps = {}) => (
     <HugeiconsIcon icon={Location03Icon} size={26} color={color} className={className} />
