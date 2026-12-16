@@ -3,8 +3,8 @@
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background-color: #0f172a4d;
-  backdrop-filter: blur(2px);
+  background-color: rgba(15, 23, 42, 0.24);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14,7 +14,7 @@
 .dialog {
   width: 100%;
   max-width: 420px;
-  box-shadow: 0 20px 44px #0f172a2e;
+  box-shadow: var(--glass-shadow);
 }
 
 .header {

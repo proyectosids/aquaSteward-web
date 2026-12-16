@@ -3,9 +3,14 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
-// Inicializa el tema (oscuro o claro) según preferencia guardada o del sistema
-const savedTheme = localStorage.getItem('pref_theme');
-document.documentElement.dataset.theme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+// Inicializa el tema (sistema, claro u oscuro) y escucha cambios del sistema operativo
+const media = window.matchMedia('(prefers-color-scheme: dark)');
+const applyTheme = () => {
+  const pref = localStorage.getItem('pref_theme') || 'system';
+  document.documentElement.dataset.theme = pref === 'system' ? (media.matches ? 'dark' : 'light') : pref;
+};
+applyTheme();
+media.addEventListener('change', applyTheme);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

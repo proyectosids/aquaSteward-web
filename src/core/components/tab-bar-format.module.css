@@ -1,13 +1,14 @@
-/* Contenedor horizontal de la barra de pestañas con scroll táctil en móvil */
+/* Contenedor horizontal tonal para pestañas y filtros */
 .tabBar {
   display: inline-flex;
   align-items: center;
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
-  background-color: var(--color-container-contrast);
+  background-color: var(--tonal-bg);
+  border: 1px solid var(--tonal-border);
   padding: 4px;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   gap: 4px;
   box-sizing: border-box;
 }
@@ -16,37 +17,32 @@
   display: none;
 }
 
-/* Botón individual de cada pestaña */
 .tabItem {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   padding: 6px 14px;
+  min-height: 36px;
   font-size: 13px;
   font-weight: 500;
   color: var(--color-text-secondary);
   background: transparent;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .tabItem:hover:not(.active) {
   color: var(--color-text-primary);
-  background-color: var(--color-accent-light);
+  background-color: var(--tonal-bg);
 }
 
 .active {
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  font-weight: 500;
-  box-shadow: 0 1px 3px #00000010;
-}
-
-:global(:root[data-theme="dark"]) .active {
-  background-color: var(--color-accent);
+  background-color: var(--color-on-surface);
+  color: var(--color-container);
+  font-weight: 600;
 }

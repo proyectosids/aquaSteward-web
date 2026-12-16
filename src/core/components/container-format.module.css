@@ -1,16 +1,18 @@
-/* Contenedor principal con fondo blanco */
+/* Contenedor principal con superficie glass unificada */
 .container {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
   padding: var(--card-padding);
 }
 
-/* Variante principal con fondo de contenedor y elevación ambiental sutil */
+/* Variante principal glassmorphism unificada */
 .primary {
-  background-color: var(--color-container);
-  box-shadow: 0 1px 2px #0f172a08, 0 4px 12px #0f172a06;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 
 /* Variante secundaria que se apoya sobre el contenedor principal */

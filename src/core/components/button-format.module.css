@@ -4,7 +4,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 10px 16px;
+  min-height: 44px;
   font-size: 14px;
   font-weight: 600;
   border-radius: var(--radius-md);
@@ -33,7 +34,7 @@
   pointer-events: none;
 }
 
-/* Botón primario azul */
+/* Botón primario con el azul estructural de AquaSteward */
 .primary {
   background-color: var(--color-primary);
   color: var(--color-white);
@@ -45,16 +46,16 @@
   border-color: var(--color-primary-hover);
 }
 
-/* Botón secundario con superficie de contenedor y borde estándar */
+/* Botón secundario con relleno tonal y borde sutil */
 .secondary {
-  background-color: var(--color-container);
+  background-color: var(--tonal-bg);
   color: var(--color-text-primary);
-  border-color: var(--color-border);
+  border-color: var(--tonal-border);
 }
 
 .secondary:hover:not(:disabled) {
-  background-color: var(--color-accent-light);
-  border-color: var(--color-accent);
+  background-color: var(--nav-active-bg);
+  border-color: var(--nav-active-border);
 }
 
 /* Botón con borde y fondo transparente */

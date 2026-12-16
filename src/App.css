@@ -7,7 +7,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-background);
+  background-color: transparent;
   color: var(--color-text-primary);
 }
 
@@ -22,7 +22,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: row;
-  background-color: var(--color-background);
+  background-color: transparent;
   color: var(--color-text-primary);
 }
 
@@ -54,7 +54,7 @@
   .dashboard-content {
     height: auto;
     min-height: 100vh;
-    padding: 16px 16px 80px 16px;
+    padding: 16px 16px 92px 16px;
   }
 
   .dashboard-content::after {

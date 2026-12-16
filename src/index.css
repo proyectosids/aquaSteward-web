@@ -9,6 +9,20 @@
   --color-white: #FFFFFF;
   --color-container: #FFFFFF;
   --color-container-contrast: #E2E8F0;
+  --color-on-surface: #0F172A;
+
+  /* Superficies Glassmorphism y Tonales */
+  --glass-bg: rgba(255, 255, 255, 0.52);
+  --glass-border: rgba(15, 23, 42, 0.12);
+  --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+  --glass-blur: blur(18px) saturate(155%);
+  --tonal-bg: rgba(15, 23, 42, 0.06);
+  --tonal-border: rgba(15, 23, 42, 0.16);
+  --nav-active-bg: rgba(29, 111, 214, 0.14);
+  --nav-active-border: rgba(29, 111, 214, 0.24);
+  --nav-active-text: #1D6FD6;
+  --bg-gradient: linear-gradient(135deg, #F8FAFC 0%, #EEF4FA 55%, #F5F5F5 100%);
+  --bg-glow: radial-gradient(circle at 82% 12%, rgba(29, 111, 214, 0.04) 0%, transparent 52%);
 
   /* Colores Principales (Regla 60-30-10: 30% estructural #173B67, 10% acento #1D6FD6) */
   --color-primary: #173B67;
@@ -53,12 +67,23 @@
   --color-background: #010915;
   --color-container: #111A27;
   --color-container-contrast: #1E3A5F;
+  --color-on-surface: #FFFFFF;
   --color-text-primary: #FFFFFF;
   --color-text-secondary: #94A3B8;
   --color-inactive: #FFFFFF3D;
   --color-border: #1E3A5F;
   --color-accent-light: #1E3A5F66;
   --color-success: #2DD4BF;
+  --glass-bg: rgba(17, 26, 39, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 12px 36px rgba(1, 9, 21, 0.42);
+  --tonal-bg: rgba(255, 255, 255, 0.06);
+  --tonal-border: rgba(255, 255, 255, 0.16);
+  --nav-active-bg: rgba(29, 111, 214, 0.20);
+  --nav-active-border: rgba(96, 165, 250, 0.30);
+  --nav-active-text: #60A5FA;
+  --bg-gradient: linear-gradient(135deg, #010915 0%, #071426 55%, #0B192E 100%);
+  --bg-glow: radial-gradient(circle at 82% 12%, rgba(29, 111, 214, 0.08) 0%, transparent 52%);
   color-scheme: dark;
 }
 
@@ -77,7 +102,20 @@ body {
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
   background-color: var(--color-background);
+  background-image: var(--bg-glow), var(--bg-gradient);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Revelación circular animada para cambio de tema */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 img {
@@ -177,25 +215,22 @@ h4+p {
   color: var(--color-text-secondary);
 }
 
-/* Indicador de estado (Badge) para dispositivos y conexiones */
+/* Indicador discreto de estado operativo (punto semántico + texto neutro) */
 .status-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
   font-weight: 500;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-accent-light);
+  color: var(--color-text-secondary);
 }
 
-.status-online {
+.status-online .status-dot {
   color: var(--color-success);
 }
 
-.status-offline {
+.status-offline .status-dot {
   color: var(--color-text-secondary);
-  background-color: var(--color-container-contrast);
 }
 
 .status-dot {
@@ -203,6 +238,7 @@ h4+p {
   height: 8px;
   border-radius: 50%;
   background-color: currentColor;
+  flex-shrink: 0;
 }
 
 /* Utilidades globales de distribución y alineación */
@@ -226,6 +262,16 @@ h4+p {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.row-start {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.row-start > svg {
+  flex-shrink: 0;
 }
 
 /* Formularios de autenticación */
