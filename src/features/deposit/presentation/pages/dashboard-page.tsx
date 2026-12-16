@@ -29,14 +29,23 @@ export function DashboardPage() {
   const currentDeposit = deposits.find((d) => (d.id || d._id) === activeDepositId) || deposits[0];
   const realTime = useDepositRealTime(currentDeposit);
 
-  useEffect(() => {
-    if (activeDepositId) getReadings({ depositId: activeDepositId, sensorType: activeMetric, filter: activePeriod });
-  }, [activeDepositId, activeMetric, activePeriod, getReadings]);
-
-  const findSensor = (type: SensorTypeCode) => currentDeposit?.sensors?.find((s) => s.type === type);
+  const findSensor = (type: SensorTypeCode) => currentDeposit?.sensors?.find((s) => s.type === type && s.state !== false);
   const levelSensor = findSensor('HC-SR04');
   const phSensor = findSensor('PH-4502C');
   const turbiditySensor = findSensor('TS300B');
+
+  const activeMetricTabs = METRIC_TABS.filter((t) => findSensor(t.id as SensorTypeCode));
+  const currentMetric = activeMetricTabs.some((t) => t.id === activeMetric) ? activeMetric : ((activeMetricTabs[0]?.id as SensorTypeCode) || 'HC-SR04');
+
+  useEffect(() => {
+    if (activeDepositId) getReadings({ depositId: activeDepositId, sensorType: currentMetric, filter: activePeriod });
+  }, [activeDepositId, currentMetric, activePeriod, getReadings]);
+
+  const thresholdRows = [
+    levelSensor && { label: 'Nivel', value: `${levelSensor.min_value ?? 0} - ${levelSensor.max_value ?? 100} %` },
+    phSensor && { label: 'pH', value: `${phSensor.min_value ?? 0} - ${phSensor.max_value ?? 14} pH` },
+    turbiditySensor && { label: 'Turbidez', value: `0 - ${turbiditySensor.max_value ?? 0} NTU` },
+  ].filter((r): r is { label: string; value: string } => Boolean(r));
 
   const infoSections = [
     {
@@ -49,11 +58,7 @@ export function DashboardPage() {
     },
     {
       title: 'Umbrales configurados',
-      rows: [
-        { label: 'Nivel', value: levelSensor ? `${levelSensor.min_value ?? 0} - ${levelSensor.max_value ?? 100} %` : '-- %' },
-        { label: 'pH', value: phSensor ? `${phSensor.min_value ?? 0} - ${phSensor.max_value ?? 14} pH` : '-- pH' },
-        { label: 'Turbidez', value: turbiditySensor ? `0 - ${turbiditySensor.max_value ?? 0} NTU` : '-- NTU' },
-      ],
+      rows: thresholdRows.length > 0 ? thresholdRows : [{ label: 'Sensores', value: 'Sin sensores activos' }],
     },
   ];
 
@@ -147,7 +152,7 @@ export function DashboardPage() {
                 <div className="row-between">
                   <h3>Historial</h3>
                   <div className="row-gap">
-                    <TabBarFormat tabs={METRIC_TABS} activeTab={activeMetric} onChange={(id) => setActiveMetric(id as SensorTypeCode)} />
+                    {activeMetricTabs.length > 0 && <TabBarFormat tabs={activeMetricTabs} activeTab={currentMetric} onChange={(id) => setActiveMetric(id as SensorTypeCode)} />}
                     <TabBarFormat tabs={PERIOD_TABS} activeTab={activePeriod} onChange={(id) => setActivePeriod(id as SensorFilter)} />
                   </div>
                 </div>
@@ -157,8 +162,8 @@ export function DashboardPage() {
                     <div className={`skeleton-box ${styles.chartSkeleton}`} />
                   ) : (
                     <AreaChartFormat
-                      color={SENSOR_COLORS[activeMetric]}
-                      unit={SENSOR_UNITS[activeMetric]}
+                      color={SENSOR_COLORS[currentMetric]}
+                      unit={SENSOR_UNITS[currentMetric]}
                       xLabel={activePeriod === 'Dia' ? 'Horas' : 'Días'}
                       data={readings}
                       dataKey="value"

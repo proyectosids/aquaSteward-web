@@ -26,77 +26,109 @@
 
 .body {
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+/* Tanque con lectura de volumen en litros centrada debajo */
+.tankBox {
+  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  flex: 1;
+  gap: 8px;
+  flex: 1 1 132px;
+  min-width: 120px;
 }
 
-/* Ancho fijo para que todos los tanques midan exactamente igual */
-.tankBox {
-  width: 148px;
-  flex-shrink: 0;
+.volumeBlock {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
 }
 
+.volumeValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.volumeCap {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* Parámetros circulares compactos */
 .paramsGroup {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 14px;
-  width: 100%;
+  flex: 1 1 110px;
   min-width: 0;
 }
 
 .paramItem {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
+  text-align: center;
+  gap: 4px;
+  min-width: 72px;
 }
 
-.paramIconBox {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-accent-light);
+.paramCircle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  border: 1px solid var(--tonal-border);
+  background-color: var(--tonal-bg);
 }
 
-.paramText {
-  min-width: 0;
+.circlePh {
+  background-color: rgba(166, 109, 212, 0.14);
+  border-color: rgba(166, 109, 212, 0.36);
+}
+
+.circleTurbidity {
+  background-color: rgba(0, 184, 212, 0.14);
+  border-color: rgba(0, 184, 212, 0.36);
 }
 
 .paramValue {
   white-space: nowrap;
-  font-size: var(--fs-md);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .paramLabel {
-  font-size: var(--fs-xs);
+  font-size: 11px;
+  color: var(--color-text-secondary);
 }
 
-@media (min-width: 400px) {
-  .body {
-    flex-direction: row;
-    align-items: center;
-    gap: 20px;
-  }
+.emptySensors {
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 @media (min-width: 960px) {
   .dashboardBody .tankBox {
-    width: 180px;
+    flex: 0 0 180px;
   }
 
   .dashboardBody .paramsGroup {
     flex-direction: row;
     justify-content: space-around;
-    flex-wrap: wrap;
-    gap: 16px;
+    gap: 20px;
   }
 }
 
@@ -113,22 +145,21 @@
 
 .skTank {
   width: 112px;
-  height: 126px;
+  height: 118px;
   border-radius: 14px;
 }
 
-.skParamLines {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.skVolume {
+  width: 64px;
+  height: 14px;
 }
 
 .skValue {
-  width: 76px;
-  height: 16px;
+  width: 62px;
+  height: 14px;
 }
 
 .skLabel {
-  width: 56px;
-  height: 12px;
+  width: 44px;
+  height: 11px;
 }

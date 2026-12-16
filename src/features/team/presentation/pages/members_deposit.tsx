@@ -74,9 +74,9 @@ export function MembersDeposit({ deposit }: { deposit: Deposit }) {
                 <tr key={m.user_id || m.email}>
                   <td><div className="font-semibold">{m.name ? `${m.name} ${m.last_name}` : m.email}{isSelf ? ' (Tú)' : ''}</div><p>{m.email}</p></td>
                   <td>
-                    {!isAccepted ? <span className="status-badge status-offline">Pendiente</span>
+                    {!isAccepted ? <span className="status-badge status-offline"><span className="status-dot" /> Pendiente</span>
                       : canEditRow ? <RoleSelect value={m.role as AssignableRole} onChange={(r) => updateMemberRole(m.user_id, r)} />
-                        : <span className={`status-badge ${isOwner ? 'status-online' : ''}`}>{ROLE_LABELS[m.role] || m.role}</span>}
+                        : <span className="font-semibold">{ROLE_LABELS[m.role] || m.role}</span>}
                   </td>
                   <td>{canEditRow ? <ButtonFormat variant="icon" onClick={() => setTargetRemoveId(m.user_id)} title={isAccepted ? 'Remover' : 'Cancelar invitación'}><AppIcon.delete /></ButtonFormat> : '—'}</td>
                 </tr>

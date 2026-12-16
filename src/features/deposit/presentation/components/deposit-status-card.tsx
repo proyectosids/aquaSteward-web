@@ -15,18 +15,23 @@ interface DepositStatusCardProps {
   action?: ReactNode;
 }
 
-// Tarjeta reutilizable con tanque animado y parámetros en tiempo real
+// Tarjeta reutilizable con tanque, volumen en litros y parámetros circulares
 export function DepositStatusCard({ title, deposit, realTime, wideLayout = false, action }: DepositStatusCardProps) {
   const isLive = Boolean(realTime?.isLive);
   const level = isLive ? (realTime?.level ?? 0) : 0;
   const ph = realTime?.ph ?? 0;
   const turbidity = realTime?.turbidity ?? 0;
 
+  const hasSensor = (type: string) => Boolean(deposit?.sensors?.some((s) => s.type === type && s.state !== false));
+  const hasLevel = hasSensor('HC-SR04');
+  const volumeText = isLive && deposit?.capacity ? `${((deposit.capacity * level) / 100).toFixed(1)} L` : '-- L';
+
   const parameters = [
-    { label: 'Volumen', icon: <AppIcon.waterDrop color="#4A90E2" />, value: isLive && deposit?.capacity ? `${((deposit.capacity * level) / 100).toFixed(1)} / ${deposit.capacity} L` : '-- L' },
-    { label: 'Acidez', icon: <AppIcon.ph />, value: isLive && ph > 0 ? `${ph} pH` : '-- pH' },
-    { label: 'Turbidez', icon: <AppIcon.water />, value: isLive && turbidity > 0 ? `${turbidity} NTU` : '-- NTU' },
-  ];
+    { type: 'PH-4502C', label: 'pH', icon: <AppIcon.ph />, value: isLive && ph > 0 ? `${ph} pH` : '-- pH', toneClass: styles.circlePh },
+    { type: 'TS300B', label: 'Turbidez', icon: <AppIcon.water />, value: isLive && turbidity > 0 ? `${turbidity} NTU` : '-- NTU', toneClass: styles.circleTurbidity },
+  ].filter((param) => hasSensor(param.type));
+
+  const noSensors = !hasLevel && parameters.length === 0;
 
   return (
     <ContainerFormat variant="primary" className={styles.card}>
@@ -38,21 +43,33 @@ export function DepositStatusCard({ title, deposit, realTime, wideLayout = false
       </div>
 
       <div className={`${styles.body} ${wideLayout ? styles.dashboardBody : ''}`}>
-        <div className={styles.tankBox}>
-          <TankFormat nivel={level} capacidadLitros={deposit?.capacity || 100} compact />
-        </div>
-
-        <div className={styles.paramsGroup}>
-          {parameters.map((param) => (
-            <div key={param.label} className={styles.paramItem}>
-              <div className={styles.paramIconBox}>{param.icon}</div>
-              <div className={styles.paramText}>
-                <h4 className={styles.paramValue}>{param.value}</h4>
-                <p className={styles.paramLabel}>{param.label}</p>
+        {noSensors ? (
+          <p className={styles.emptySensors}>Sin sensores activos</p>
+        ) : (
+          <>
+            {hasLevel && (
+              <div className={styles.tankBox}>
+                <TankFormat nivel={level} capacidadLitros={deposit?.capacity || 100} compact />
+                <div className={styles.volumeBlock}>
+                  <span className={styles.volumeValue}>{volumeText}</span>
+                  <span className={styles.volumeCap}>/ {deposit?.capacity ?? '--'} L</span>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            )}
+
+            {parameters.length > 0 && (
+              <div className={styles.paramsGroup}>
+                {parameters.map((param) => (
+                  <div key={param.label} className={styles.paramItem}>
+                    <div className={`${styles.paramCircle} ${param.toneClass}`}>{param.icon}</div>
+                    <h4 className={styles.paramValue}>{param.value}</h4>
+                    <p className={styles.paramLabel}>{param.label}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       {action}
@@ -72,16 +89,15 @@ export function DepositStatusCardSkeleton({ wideLayout = false, showAction = fal
       <div className={`${styles.body} ${wideLayout ? styles.dashboardBody : ''}`}>
         <div className={styles.tankBox}>
           <div className={`skeleton-box ${styles.skTank}`} />
+          <div className={`skeleton-box ${styles.skVolume}`} />
         </div>
 
         <div className={styles.paramsGroup}>
-          {[0, 1, 2].map((idx) => (
+          {[0, 1].map((idx) => (
             <div key={idx} className={styles.paramItem}>
-              <div className={`skeleton-box ${styles.paramIconBox}`} />
-              <div className={styles.skParamLines}>
-                <div className={`skeleton-box ${styles.skValue}`} />
-                <div className={`skeleton-box ${styles.skLabel}`} />
-              </div>
+              <div className={`skeleton-pill ${styles.paramCircle}`} />
+              <div className={`skeleton-box ${styles.skValue}`} />
+              <div className={`skeleton-box ${styles.skLabel}`} />
             </div>
           ))}
         </div>
