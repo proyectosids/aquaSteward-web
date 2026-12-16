@@ -1,0 +1,127 @@
+/* Diseño estilo boceto: aprovechamiento completo del ancho y mockup fluido */
+.appPage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.heroRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.heroCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100%;
+  justify-content: center;
+}
+
+.appHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.appIcon {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-accent-light);
+  object-fit: contain;
+  padding: 6px;
+  flex-shrink: 0;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.metaLabel {
+  font-size: var(--fs-xs);
+  color: var(--color-text-secondary);
+}
+
+.actionsRow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.previewWrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.previewImage {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+
+.detailsRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.infoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.highlightsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+}
+
+.highlightRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.highlightIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (min-width: 700px) {
+  .actionsRow {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .detailsRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .heroRow {
+    grid-template-columns: 1.3fr minmax(280px, 0.7fr);
+  }
+
+  .previewImage {
+    max-width: 420px;
+  }
+}
