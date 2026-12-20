@@ -5,6 +5,32 @@ import { NotificationUseCases } from '../../domain/usecase/notification.usecase'
 import { requestFcmToken, onForegroundMessage } from '../../../../core/network/notification_firebase';
 
 const notificationUseCases = NotificationUseCases(new NotificationRepositoryImpl());
+const foregroundSubscribers = new Set<() => void>();
+let foregroundUnsub: (() => void) | null = null;
+let lastNotificationTag = '';
+
+// Mantiene una sola suscripción FCM en primer plano para evitar notificaciones duplicadas.
+const subscribeForeground = (cb: () => void): (() => void) => {
+  foregroundSubscribers.add(cb);
+  if (!foregroundUnsub) {
+    foregroundUnsub = onForegroundMessage(({ notification, data }) => {
+      foregroundSubscribers.forEach((fn) => fn());
+      const tag = data?.tag || `${notification?.title || ''}:${notification?.body || ''}`;
+      if (localStorage.getItem('pref_notifications') !== 'false' && notification?.title && tag !== lastNotificationTag) {
+        lastNotificationTag = tag;
+        setTimeout(() => { if (lastNotificationTag === tag) lastNotificationTag = ''; }, 5000);
+        new Notification(notification.title, { body: notification.body, tag });
+      }
+    });
+  }
+  return () => {
+    foregroundSubscribers.delete(cb);
+    if (foregroundSubscribers.size === 0 && foregroundUnsub) {
+      foregroundUnsub();
+      foregroundUnsub = null;
+    }
+  };
+};
 
 // Hook para gestionar notificaciones y alertas en la UI
 export function useNotifications() {
@@ -91,12 +117,7 @@ export function useNotifications() {
     if (localStorage.getItem('pref_notifications') !== 'false') {
       requestFcmToken().then((t) => { if (t) notificationUseCases.registerToken(t).catch(() => {}); });
     }
-    const unsub = onForegroundMessage(({ notification }) => {
-      if (isMounted) getNotifications();
-      if (localStorage.getItem('pref_notifications') !== 'false' && notification?.title) {
-        new Notification(notification.title, { body: notification.body });
-      }
-    });
+    const unsub = subscribeForeground(() => { if (isMounted) getNotifications(); });
     return () => { isMounted = false; unsub(); };
   }, [getNotifications]);
 

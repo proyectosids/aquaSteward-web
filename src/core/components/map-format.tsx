@@ -28,12 +28,25 @@ const createDepositIcon = (name: string) => L.divIcon({
   iconSize: [120, 56], iconAnchor: [60, 56],
 });
 
+// Caché en memoria de rutas OSRM por depósito (vigencia de 5 minutos).
+const ROUTE_CACHE_TTL_MS = 5 * 60 * 1000;
+const routeCache = new Map<string, { userPos: [number, number]; points: [number, number][]; expiresAt: number }>();
+
+const getCachedRoute = (key: string) => {
+  const entry = routeCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) { routeCache.delete(key); return null; }
+  return entry;
+};
+
 // Mapa interactivo con modo claro/oscuro/satélite, ruta OSRM y navegación externa
 export function MapFormat({ latitude = 19.42847, longitude = -99.12766, name = 'Depósito', zoom = 15 }: MapFormatProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const position: [number, number] = [latitude, longitude];
-  const [userPos, setUserPos] = useState<[number, number] | null>(null);
-  const [routePoints, setRoutePoints] = useState<[number, number][]>([]);
+  const cacheKey = `${latitude.toFixed(5)},${longitude.toFixed(5)}`;
+  const cached = getCachedRoute(cacheKey);
+  const [userPos, setUserPos] = useState<[number, number] | null>(cached?.userPos ?? null);
+  const [routePoints, setRoutePoints] = useState<[number, number][]>(cached?.points ?? []);
   const [loadingRoute, setLoadingRoute] = useState(false);
   const [mapStyle, setMapStyle] = useState<MapStyle>('auto');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,8 +63,14 @@ export function MapFormat({ latitude = 19.42847, longitude = -99.12766, name = '
     return () => obs.disconnect();
   }, []);
 
-  // Obtiene ubicación GPS y traza la ruta real con OSRM hacia el depósito
+  // Obtiene ubicación GPS y traza la ruta real con OSRM hacia el depósito (con caché de 5 min)
   useEffect(() => {
+    const existing = getCachedRoute(cacheKey);
+    if (existing) {
+      setUserPos(existing.userPos);
+      setRoutePoints(existing.points);
+      return;
+    }
     if (localStorage.getItem('pref_location') === 'false' || !navigator.geolocation) return;
     const ctrl = new AbortController();
     let active = true;
@@ -70,7 +89,9 @@ export function MapFormat({ latitude = 19.42847, longitude = -99.12766, name = '
           const data = await res.json();
           const coords = data?.routes?.[0]?.geometry?.coordinates as [number, number][] | undefined;
           if (active && coords && coords.length >= 2) {
-            setRoutePoints(coords.map(([lng, lat]) => [lat, lng]));
+            const pts = coords.map(([lng, lat]) => [lat, lng] as [number, number]);
+            routeCache.set(cacheKey, { userPos: origin, points: pts, expiresAt: Date.now() + ROUTE_CACHE_TTL_MS });
+            setRoutePoints(pts);
           }
         } catch {
           // Sin red o timeout: se omite ruta sin mostrar datos simulados
@@ -84,7 +105,7 @@ export function MapFormat({ latitude = 19.42847, longitude = -99.12766, name = '
     );
 
     return () => { active = false; ctrl.abort(); };
-  }, [latitude, longitude]);
+  }, [cacheKey, latitude, longitude]);
 
   // Encuadra suavemente el mapa cuando hay ruta disponible
   useEffect(() => {
