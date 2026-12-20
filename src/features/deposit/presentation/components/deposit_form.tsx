@@ -5,13 +5,14 @@ import { SnackBarFormat } from '../../../../core/components/snack-bar-format';
 import { TextFieldFormat } from '../../../../core/components/text-field-format';
 import { AppIcon } from '../../../../core/theme/app_icon';
 import { AppValidators } from '../../../../core/utils/app_validators';
+import { roundTo1Decimal } from '../../../../core/utils/number_format';
 import type { CreateDepositDto } from '../../data/models/deposit.dto';
-import type { Deposit } from '../../domain/entities/deposit.entity';
+import type { AlertRule, Deposit } from '../../domain/entities/deposit.entity';
 import { DEPOSIT_FIELDS, SENSOR_RANGES, type SensorTypeCode } from '../types/dashboard.types';
 import styles from '../pages/details_deposit-page.module.css';
 
 type FormKey = typeof DEPOSIT_FIELDS[number]['key'] | 'latitude' | 'longitude' | 'ip';
-interface SensorForm { state: boolean; min: number; max: number; }
+interface SensorForm { state: boolean; rules: AlertRule[]; }
 interface DepositFormData extends Record<FormKey, string> { sensors: Record<SensorTypeCode, SensorForm>; }
 
 export interface DepositFormProps {
@@ -24,10 +25,38 @@ export interface DepositFormProps {
 
 const HINTS: Record<typeof DEPOSIT_FIELDS[number]['key'], string> = { name: 'Nombre para identificar tu depósito.', capacity: 'Rango: 0 - 100000 L', installation_height: 'Rango: 0 - 1000 cm', fill_gap: 'Rango: 0 - 100 cm' };
 const SENSOR_CODES = Object.keys(SENSOR_RANGES) as SensorTypeCode[];
-const SENSOR_META: Record<SensorTypeCode, { label: string; active: string; thumb: string; icon: (a: boolean) => React.ReactNode }> = {
-  'HC-SR04': { label: 'Sensor de nivel', active: styles.sensorActiveLevel, thumb: styles.thumbLevel, icon: (a) => <AppIcon.waterDrop color={a ? 'var(--color-parameter-aqua)' : 'var(--color-text-secondary)'} /> },
-  'PH-4502C': { label: 'Sensor de pH', active: styles.sensorActivePh, thumb: styles.thumbPh, icon: (a) => <AppIcon.ph color={a ? 'var(--color-parameter-ph)' : 'var(--color-text-secondary)'} /> },
-  'TS300B': { label: 'Sensor de turbidez', active: styles.sensorActiveTurbidity, thumb: styles.thumbTurbidity, icon: (a) => <AppIcon.water color={a ? 'var(--color-parameter-turbidity)' : 'var(--color-text-secondary)'} /> },
+const DEFAULT_RULES: Record<SensorTypeCode, AlertRule[]> = {
+  'HC-SR04': [{ condition: 'eq', value: 10 }, { condition: 'eq', value: 90 }],
+  'PH-4502C': [{ condition: 'eq', value: 6.5 }, { condition: 'eq', value: 8.5 }],
+  'TS300B': [{ condition: 'eq', value: 5 }, { condition: 'eq', value: 100 }],
+};
+const SENSOR_META: Record<SensorTypeCode, { label: string; active: string; icon: (a: boolean) => React.ReactNode }> = {
+  'HC-SR04': { label: 'Sensor de nivel', active: styles.sensorActiveLevel, icon: (a) => <AppIcon.waterDrop color={a ? 'var(--color-parameter-aqua)' : 'var(--color-text-secondary)'} /> },
+  'PH-4502C': { label: 'Sensor de pH', active: styles.sensorActivePh, icon: (a) => <AppIcon.ph color={a ? 'var(--color-parameter-ph)' : 'var(--color-text-secondary)'} /> },
+  'TS300B': { label: 'Sensor de turbidez', active: styles.sensorActiveTurbidity, icon: (a) => <AppIcon.water color={a ? 'var(--color-parameter-turbidity)' : 'var(--color-text-secondary)'} /> },
+};
+
+const sortRules = (rules: AlertRule[]): AlertRule[] =>
+  [...rules].map((r) => ({ ...r, value: roundTo1Decimal(r.value) })).sort((a, b) => a.value - b.value);
+
+const dedupeAndSortRules = (rules: AlertRule[]): AlertRule[] => {
+  const seen = new Set<number>();
+  return sortRules(rules).filter((r) => {
+    if (seen.has(r.value)) return false;
+    seen.add(r.value);
+    return true;
+  });
+};
+
+const initRules = (c: SensorTypeCode, s?: Deposit['sensors'] extends (infer U)[] | undefined ? U : never): AlertRule[] => {
+  if (s?.alert_rules && s.alert_rules.length > 0) return dedupeAndSortRules(s.alert_rules);
+  if (s) {
+    const derived: AlertRule[] = [];
+    if (s.min_value != null) derived.push({ condition: 'lte', value: s.min_value });
+    if (s.max_value != null) derived.push({ condition: 'gte', value: s.max_value });
+    if (derived.length > 0) return dedupeAndSortRules(derived);
+  }
+  return sortRules(DEFAULT_RULES[c]);
 };
 
 const initForm = (d?: Deposit): DepositFormData => ({
@@ -36,7 +65,7 @@ const initForm = (d?: Deposit): DepositFormData => ({
   latitude: d?.latitude != null ? String(d.latitude) : '', longitude: d?.longitude != null ? String(d.longitude) : '',
   sensors: Object.fromEntries(SENSOR_CODES.map((c) => {
     const s = d?.sensors?.find((x) => x.type === c);
-    return [c, { state: s?.state ?? true, min: s?.min_value ?? SENSOR_RANGES[c].defaultMin, max: s?.max_value ?? SENSOR_RANGES[c].defaultMax }];
+    return [c, { state: s?.state ?? true, rules: initRules(c, s) }];
   })) as Record<SensorTypeCode, SensorForm>,
 });
 
@@ -62,7 +91,17 @@ export function DepositForm({ initialDeposit, submitLabel, isLoading, error, onS
       name: form.name.trim(), ip: form.ip.trim() || undefined,
       capacity: Number(form.capacity), installation_height: Number(form.installation_height), fill_gap: Number(form.fill_gap),
       latitude: Number(form.latitude), longitude: Number(form.longitude),
-      sensors: SENSOR_CODES.map((c) => ({ type: c, unit: SENSOR_RANGES[c].unit, state: form.sensors[c].state, min_value: form.sensors[c].min, max_value: form.sensors[c].max })),
+      sensors: SENSOR_CODES.map((c) => {
+        const rules = dedupeAndSortRules(form.sensors[c].rules);
+        const ltes = rules.filter((r) => r.condition === 'lte').map((r) => r.value);
+        const gtes = rules.filter((r) => r.condition === 'gte').map((r) => r.value);
+        return {
+          type: c, unit: SENSOR_RANGES[c].unit, state: form.sensors[c].state,
+          min_value: c !== 'TS300B' && ltes.length > 0 ? Math.min(...ltes) : undefined,
+          max_value: gtes.length > 0 ? Math.max(...gtes) : SENSOR_RANGES[c].max,
+          alert_rules: rules,
+        };
+      }),
     });
     if (ok) setNotice({ message: 'Información guardada correctamente.', type: 'success' });
   };
@@ -96,23 +135,48 @@ export function DepositForm({ initialDeposit, submitLabel, isLoading, error, onS
 
       <ContainerFormat variant="primary">
         <div className="col-gap">
-          <div><h3>Umbrales</h3><p>Define los límites seguros para tu agua. Recibirás una alerta si el nivel baja o sube demasiado, si el pH sale del rango seguro (acidez o alcalinidad) o si la turbidez (suciedad o partículas suspendidas) supera el valor límite.</p></div>
+          <div><h3>Alertas</h3><p>Edita las alertas predeterminadas o agrega hasta 4 valores exactos por sensor.</p></div>
           {SENSOR_CODES.filter((c) => form.sensors[c].state).map((c) => {
-            const r = SENSOR_RANGES[c], s = form.sensors[c], isSingle = c === 'TS300B';
-            const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Number.isNaN(v) ? lo : v));
+            const r = SENSOR_RANGES[c], s = form.sensors[c];
+            const clamp = (v: number) => roundTo1Decimal(Math.max(r.min, Math.min(r.max, Number.isNaN(v) ? r.min : v)));
             return (
               <div key={c} className={styles.sensorRow}>
-                <div className="row-between">
-                  <span className="font-semibold">{isSingle ? `${r.name} máxima` : `${r.name} permitido`} ({r.unit})</span>
-                  <div className={styles.exactInputs}>
-                    {!isSingle && <><input type="number" className={styles.exactInput} min={r.min} max={s.max} step={r.step} value={s.min} onChange={(e) => setSensor(c, { min: clamp(Number(e.target.value), r.min, s.max) })} aria-label={`${r.name} mínimo`} /><span>–</span></>}
-                    <input type="number" className={styles.exactInput} min={isSingle ? r.min : s.min} max={r.max} step={r.step} value={s.max} onChange={(e) => setSensor(c, { max: clamp(Number(e.target.value), isSingle ? r.min : s.min, r.max) })} aria-label={`${r.name} máximo`} />
-                  </div>
-                </div>
-                <div className={styles.dualRange}>
-                  <div className={styles.dualTrack} />
-                  {!isSingle && <input type="range" className={`${styles.dualInput} ${SENSOR_META[c].thumb}`} min={r.min} max={r.max} step={r.step} value={s.min} onChange={(e) => setSensor(c, { min: Math.min(Number(e.target.value), s.max) })} aria-label={`Slider mínimo ${r.name}`} />}
-                  <input type="range" className={`${styles.dualInput} ${SENSOR_META[c].thumb}`} min={r.min} max={r.max} step={r.step} value={s.max} onChange={(e) => setSensor(c, { max: Math.max(Number(e.target.value), isSingle ? r.min : s.min) })} aria-label={`Slider máximo ${r.name}`} />
+                <span className="font-semibold">{r.name} ({r.unit})</span>
+                <div className={styles.alertPills}>
+                  {s.rules.map((rule, idx) => (
+                    <div key={`${c}-rule-${idx}`} className={styles.alertPill}>
+                      <input
+                        type="number"
+                        className={styles.alertInput}
+                        min={r.min}
+                        max={r.max}
+                        step={r.step}
+                        value={rule.value}
+                        onChange={(e) => setSensor(c, { rules: s.rules.map((x, i) => (i === idx ? { condition: 'eq', value: clamp(Number(e.target.value)) } : x)) })}
+                        onBlur={() => setSensor(c, { rules: sortRules(s.rules) })}
+                        aria-label={`Valor alerta ${r.name} ${idx + 1}`}
+                      />
+                      <span className={styles.alertUnit}>{r.unit}</span>
+                      <button
+                        type="button"
+                        className={styles.alertRemove}
+                        onClick={() => setSensor(c, { rules: s.rules.filter((_, i) => i !== idx) })}
+                        aria-label={`Eliminar alerta ${r.name} ${idx + 1}`}
+                      >
+                        <AppIcon.cancelCircle />
+                      </button>
+                    </div>
+                  ))}
+                  {s.rules.length < 4 && (
+                    <button
+                      type="button"
+                      className={styles.alertAddPill}
+                      onClick={() => setSensor(c, { rules: sortRules([...s.rules, { condition: 'eq', value: c === 'TS300B' ? r.max : r.defaultMin }]) })}
+                    >
+                      <AppIcon.add />
+                      <span>Agregar alerta</span>
+                    </button>
+                  )}
                 </div>
               </div>
             );

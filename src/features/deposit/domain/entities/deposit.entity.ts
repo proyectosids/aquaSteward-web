@@ -1,11 +1,17 @@
 // Entidades puras del dominio de depósitos
 
+export interface AlertRule {
+  condition: 'lte' | 'eq' | 'gte';
+  value: number;
+}
+
 export interface Sensor {
   type: string;
   state?: boolean;
   unit?: string;
   min_value?: number;
   max_value?: number;
+  alert_rules?: AlertRule[];
 }
 
 export interface Deposit {

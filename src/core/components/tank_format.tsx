@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { formatCleanNumber } from '../utils/number_format';
 import styles from './tank-format.module.css';
 
 export interface TankFormatProps {
@@ -75,7 +76,7 @@ export function TankFormat({
             className={compact ? styles.tinacoIlustracionCompact : styles.tinacoIlustracion}
             viewBox="0 0 340 340"
             role="img"
-            aria-label={`Nivel del depósito al ${Math.round(porcentaje)} por ciento`}
+            aria-label={`Nivel del depósito al ${formatCleanNumber(porcentaje)} por ciento`}
         >
             <defs>
                 {/* Degradado translúcido para el cuerpo del contenedor */}
@@ -169,7 +170,7 @@ export function TankFormat({
                 fontWeight="700"
                 letterSpacing="0.5"
             >
-                {Math.round(porcentaje)} %
+                {formatCleanNumber(porcentaje)} %
             </text>
         </svg>
     );

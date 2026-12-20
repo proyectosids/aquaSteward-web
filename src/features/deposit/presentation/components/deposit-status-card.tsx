@@ -3,6 +3,7 @@ import { ButtonFormat } from '../../../../core/components/button-format';
 import { ContainerFormat } from '../../../../core/components/container-format';
 import { TankFormat } from '../../../../core/components/tank_format';
 import { AppIcon } from '../../../../core/theme/app_icon';
+import { formatCleanNumber } from '../../../../core/utils/number_format';
 import type { Deposit } from '../../domain/entities/deposit.entity';
 import type { RealTimeSensorValues } from '../hooks/useDepositRealTime';
 import styles from './deposit-status-card.module.css';
@@ -24,7 +25,7 @@ export function DepositStatusCard({ title, deposit, realTime, wideLayout = false
 
   const hasSensor = (type: string) => Boolean(deposit?.sensors?.some((s) => s.type === type && s.state !== false));
   const hasLevel = hasSensor('HC-SR04');
-  const volumeText = isLive && deposit?.capacity ? `${((deposit.capacity * level) / 100).toFixed(1)} L` : '-- L';
+  const volumeText = isLive && deposit?.capacity ? `${formatCleanNumber((deposit.capacity * level) / 100)} L` : '-- L';
 
   const parameters = [
     { type: 'PH-4502C', label: 'pH', icon: <AppIcon.ph />, value: isLive && ph > 0 ? `${ph} pH` : '-- pH', toneClass: styles.circlePh },
