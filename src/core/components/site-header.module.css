@@ -4,8 +4,8 @@
   z-index: 50;
   width: 100%;
   background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--glass-border);
   padding: 10px 16px;
 }
